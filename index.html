@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dominion Tech Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#0b0f1a;color:#fff;overflow-x:hidden}
+
+/* BACKGROUND GLOW */
+.bg-glow{
+ position:fixed;
+ width:600px;height:600px;
+ background:radial-gradient(circle,#00c6ff55,transparent);
+ filter:blur(120px);
+ animation:move 10s infinite alternate;
+ z-index:-1;
+}
+@keyframes move{
+ 0%{transform:translate(-100px,-100px)}
+ 100%{transform:translate(200px,200px)}
+}
+
+/* HERO */
+header{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+header h1{font-size:3.2rem;animation:fadeIn 2s}
+header span{color:#00c6ff}
+header p{margin-top:10px;color:#aaa}
+.cta{margin-top:25px;padding:15px 30px;background:linear-gradient(90deg,#00c6ff,#0072ff);border:none;border-radius:10px;color:#fff;cursor:pointer;transition:.3s}
+.cta:hover{transform:scale(1.1);box-shadow:0 0 20px #00c6ff}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* TRUST COUNTER */
+.counter{margin-top:20px;color:#00c6ff;font-size:1.2rem}
+
+/* CHAT */
+.chatbox{position:fixed;bottom:100px;right:20px;width:340px;background:#111;border-radius:15px;display:none;flex-direction:column;overflow:hidden;z-index:9999}
+.chat-header{background:#00c6ff;padding:10px;color:#000;font-weight:bold}
+.chat-body{padding:10px;height:260px;overflow-y:auto;font-size:0.9rem}
+.chat-input{display:flex}
+.chat-input input{flex:1;padding:10px;border:none}
+.chat-input button{padding:10px;border:none;background:#00c6ff;cursor:pointer}
+.chat-toggle{position:fixed;bottom:25px;left:25px;background:#00c6ff;padding:15px;border-radius:50%;cursor:pointer}
+
+/* WHATSAPP */
+.whatsapp{position:fixed;bottom:25px;right:25px;background:#25D366;padding:18px;border-radius:50%;font-size:22px;color:#fff;text-decoration:none;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* POPUP */
+.popup{position:fixed;bottom:120px;right:20px;background:#1a1a1a;padding:15px;border-radius:12px;display:none;z-index:9998;max-width:260px}
+.popup button{margin-top:10px;background:#00c6ff;border:none;padding:8px 10px;cursor:pointer}
+
+/* TESTIMONIAL */
+.testimonial{position:absolute;bottom:20px;font-size:0.9rem;color:#aaa;animation:fadeIn 4s}
+
+</style>
+</head>
+
+<body>
+<div class="bg-glow"></div>
+
+<header>
+<h1>We Build <span>Elite Websites</span></h1>
+<p>Fast. Modern. High-Converting.</p>
+<button class="cta" onclick="goWhatsApp()">Start on WhatsApp</button>
+<div class="counter" id="counter">3 people viewing now</div>
+<div class="testimonial">⭐ "Got my website in 2 days — amazing!"</div>
+</header>
+
+<!-- CHAT -->
+<div class="chat-toggle" onclick="toggleChat()">🤖</div>
+<div class="chatbox" id="chatbox">
+<div class="chat-header">Dominion AI Assistant</div>
+<div class="chat-body" id="chatBody"></div>
+<div class="chat-input">
+<input type="text" id="userInput" placeholder="Ask anything...">
+<button onclick="sendMessage()">Send</button>
+</div>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+<p>Need a website? Let’s get you started instantly.</p>
+<button onclick="goWhatsApp()">Chat on WhatsApp</button>
+</div>
+
+<a id="waBtn" href="#" target="_blank" class="whatsapp">💬</a>
+
+<script>
+const PHONE='2349069476929';
+let lastUserMessage='';
+
+function waLink(text){return `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`}
+function goWhatsApp(){window.open(waLink(lastUserMessage||'Hello, I want a website'),'_blank')}
+document.getElementById('waBtn').href=waLink('Hello, I want a website');
+
+function toggleChat(){const b=document.getElementById('chatbox');b.style.display=b.style.display==='flex'?'none':'flex';b.style.flexDirection='column'}
+
+async function sendMessage(){
+ const input=document.getElementById('userInput');
+ const body=document.getElementById('chatBody');
+ const msg=input.value.trim();
+ if(!msg)return;
+ lastUserMessage=msg;
+ body.innerHTML+=`<div><b>You:</b> ${msg}</div>`;
+ input.value="";
+
+ try{
+ const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
+ const data=await res.json();
+ let reply=data.reply||'Tap WhatsApp to continue';
+
+ const hot=/(price|cost|ready|start|urgent|pay)/i.test(msg);
+ if(hot){reply+=`<br><br><b>🔥 Start now → <a href="${waLink(msg)}" target="_blank">WhatsApp</a></b>`}
+ else{reply+=`<br><br><b>👉 Continue on WhatsApp</b>`}
+
+ body.innerHTML+=`<div><b>AI:</b> ${reply}</div>`;
+ body.scrollTop=body.scrollHeight;
+ }catch{
+ body.innerHTML+=`<div><b>AI:</b> Network issue. Use WhatsApp.</div>`;
+ }
+}
+
+// POPUP
+setTimeout(()=>{document.getElementById('popup').style.display='block'},5000);
+
+// FAKE LIVE COUNTER
+setInterval(()=>{
+ const num=Math.floor(Math.random()*5)+1;
+ document.getElementById('counter').innerText=`${num} people viewing now`;
+},4000);
+</script>
+
+</body>
+</html>
